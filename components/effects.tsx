@@ -9,7 +9,7 @@ export function Effects() {
     let lenis: Lenis | null = null;
     let frame = 0;
     if (!reduce) {
-      lenis = new Lenis({ duration: 1.1, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+      lenis = new Lenis({ lerp: 0.14 });
       const raf = (time: number) => {
         lenis?.raf(time);
         frame = requestAnimationFrame(raf);
@@ -32,9 +32,20 @@ export function Effects() {
 
     const root = document.documentElement;
     const header = document.querySelector(".nav");
+    const thumb = document.querySelector<HTMLElement>(".scroll-thumb");
+    let idle = 0;
     const onScroll = () => {
       header?.classList.toggle("floating", scrollY > 24);
       root.style.setProperty("--hero-p", Math.min(1, scrollY / (innerHeight * 0.7)).toFixed(3));
+      if (!thumb) return;
+      const vh = innerHeight;
+      const th = Math.max(40, (vh * vh) / root.scrollHeight);
+      const max = root.scrollHeight - vh;
+      thumb.style.setProperty("--th", `${th.toFixed(0)}px`);
+      thumb.style.setProperty("--ty", `${(max > 0 ? (scrollY / max) * (vh - th) : 0).toFixed(1)}px`);
+      thumb.classList.add("on");
+      clearTimeout(idle);
+      idle = window.setTimeout(() => thumb.classList.remove("on"), 900);
     };
     addEventListener("scroll", onScroll, { passive: true });
     onScroll();
@@ -56,10 +67,11 @@ export function Effects() {
       lenis?.destroy();
       document.removeEventListener("click", onClick);
       removeEventListener("scroll", onScroll);
+      clearTimeout(idle);
       io.disconnect();
     };
   }, []);
-  return null;
+  return <div className="scroll-thumb" aria-hidden />;
 }
 
 type Theme = "light" | "dark";

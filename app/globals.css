@@ -58,6 +58,27 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: 90px;
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+.scroll-thumb {
+  position: fixed;
+  z-index: 60;
+  right: 3px;
+  top: 0;
+  width: 4px;
+  height: var(--th, 0px);
+  border-radius: 4px;
+  background: var(--hi);
+  opacity: 0;
+  transform: translateY(var(--ty, 0px));
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.scroll-thumb.on {
+  opacity: 0.22;
 }
 html.lenis,
 html.lenis body {
