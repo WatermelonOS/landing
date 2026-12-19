@@ -1,4 +1,5 @@
-export type AgentMark = { img: string; bg: string } | { mark: "xai"; bg: string; fg: string } | { letters: string };
+/** `inset` pads an image inside its rounded tile, for logos that run to the edge of their canvas. */
+export type AgentMark = { img: string; bg: string; inset?: number } | { mark: "xai"; bg: string; fg: string } | { letters: string };
 
 export type CrewMember = {
   id: string;
@@ -30,7 +31,7 @@ export const CREW: CrewMember[] = [
     kind: "sandboxed",
     role: "Hands-on fixer",
     blurb: "Reproduces the bug, pushes the smallest fix to the branch, and drives a cloud browser to check the flow end to end.",
-    logo: { img: "/agents/openclaw.svg", bg: "#fff1ef" },
+    logo: { img: "/agents/openclaw.svg", bg: "#fff1ef", inset: 0.14 },
   },
   {
     id: "antislop",

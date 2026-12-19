@@ -8,7 +8,7 @@ export function AgentLogo({ agent, size = 28, className = "" }: { agent: CrewMem
   if ("img" in logo)
     return (
       <span className={`agent-logo ${className}`} style={{ ...style, background: logo.bg }} aria-hidden>
-        <img src={logo.img} alt="" width={size} height={size} draggable={false} />
+        <img src={logo.img} alt="" width={size} height={size} draggable={false} style={logo.inset ? { padding: size * logo.inset, objectFit: "contain" } : undefined} />
       </span>
     );
   if ("mark" in logo)
