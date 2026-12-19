@@ -1,0 +1,96 @@
+export const meta = {
+  title: "Credits, limits and bills",
+  summary: "How plans, credits and rolling limits work, how upgrading is confirmed by a signed webhook, and why bringing your own key is never metered.",
+  group: "Billing and usage",
+  order: 1,
+  change: "add-billing-usage",
+  date: "2026-12-20",
+  minutes: 8,
+};
+
+Watermelon has one promise about money: nobody is surprised by a bill. This post covers `add-billing-usage`, the part of the server that knows your plan, counts what managed runs cost, and stops them at a limit.
+
+## Two ways to pay for a model
+
+Every model call is paid one of two ways, and the whole design follows from keeping them apart.
+
+- **Your own key.** The provider bills you directly. Watermelon records how many tokens were used, for your history, and charges **0 credits**. It never refuses these calls for limits.
+- **Managed.** Watermelon pays the provider and meters it in **credits**. Managed model calls and managed sandbox time use credits and are limited by your plan.
+
+The **Free** plan has no managed credits at all: every feature runs on your keys and your compute. **Pro** adds managed models and sandboxes. Team plans wait for workspaces.
+
+## What a credit costs
+
+<IsoScene
+  title="Three price classes"
+  caption="Credits are charged per million tokens by model class, plus a flat rate per second of managed sandbox time."
+  viewBox="-150 -60 420 270"
+  blocks={[
+    { x: 0, y: 1, w: 2.4, d: 2.4, h: 0.4, color: "#e5f6da", label: "small · 20", tone: "mint" },
+    { x: 3.6, y: 0, w: 2.4, d: 2.4, h: 0.9, color: "#f3f1ea", label: "medium · 100", tone: "paper" },
+    { x: 7.2, y: 1, w: 2.4, d: 2.4, h: 1.6, color: "#ffe3e6", label: "large · 500", tone: "melon" },
+  ]}
+/>
+
+Cost is always rounded up, so using something at all never costs zero. Models are sorted into classes by whole words in their names: `haiku`, `mini`, `flash` are small, `sonnet`, `grok`, `pro` are medium. Anything the table does not recognise is charged as large, so a brand-new model is never accidentally free. The rates are published at `GET /billing/rates`, with no sign-in.
+
+<Note title="A bug the tests found">
+  The first version matched `mini` anywhere in a name, so every `gemini` model was charged as a cheap one, at a fifth of the right price. A test with `gemini-2.5-pro` caught it before anyone was billed. Matching now works on whole words, and `gemini` is in the tests by name.
+</Note>
+
+The limits and rates in the code today are placeholders: Pro is 1,000 credits a day and 5,000 a week. They sit in one small file so pricing can change without touching anything else.
+
+## Limits that reset at a real time
+
+A common design resets everyone at midnight. That invites burst use, and it cannot say "resets at 22:20". Watermelon uses **rolling windows**: a window starts at your first managed use, lasts 24 hours (daily) or 7 days (weekly), and when it ends, your next use starts a fresh one.
+
+<Flow
+  title="One daily window"
+  actors={["You", "Server", "Counter row"]}
+  steps={[
+    { from: 0, to: 1, label: "start a managed run", note: "Before the run, the server reads your two counter rows and compares used with the limit." },
+    { from: 1, to: 2, label: "read one row", note: "There is one small row per person and window. Checking a limit never scans usage history.", tone: "melon" },
+    { from: 1, to: 0, label: "go ahead", note: "Under the limit, the run starts. It is never cut off halfway for credits." },
+    { from: 1, to: 2, label: "charge after the run", note: "The run's credits are added in one atomic statement. If the old window had ended, the same statement starts a new one at this moment.", tone: "mint" },
+    { from: 0, to: 1, label: "limit reached", note: "At 100%, the next managed run is refused with a message such as: Daily limit reached, resets at 22:20 UTC. Runs on your own key keep working." },
+  ]}
+/>
+
+Because charging is one statement, twenty runs finishing at the same moment add up exactly. A test fires 25 at once and checks the total. The price of checking first and charging afterwards is that concurrent runs can overshoot a limit by about one run. We take that over holding credit reservations that can get stuck.
+
+## Upgrading, and how the server knows
+
+Card details never touch Watermelon. Upgrade opens the payment provider's own page in your browser, and the provider tells the server what happened through a **webhook**. The plan changes only when that message passes three checks.
+
+<Flow
+  title="Upgrade to Pro"
+  actors={["App", "Server", "Provider"]}
+  steps={[
+    { from: 0, to: 1, label: "checkout (pro)", note: "The app asks for checkout. Team is refused until workspaces exist." },
+    { from: 1, to: 2, label: "create subscription", note: "The server asks the provider for a subscription and puts your user id in its notes. That is how the answer can be matched to you later.", tone: "melon" },
+    { from: 1, to: 0, label: "hosted page URL", note: "The app opens that page in your browser. Only https, or a local address in development, is ever opened." },
+    { from: 2, to: 1, label: "signed webhook", note: "After payment, the provider sends an event. The server checks its HMAC signature over the exact bytes received, before even parsing it.", tone: "mint" },
+    { from: 1, to: 1, label: "apply once", note: "The event id is recorded in the same transaction as the plan change, so a redelivery does nothing." },
+    { from: 0, to: 1, label: "plan check", note: "While the checkout page is open, the app checks the plan every 3 seconds, for up to two minutes, then stops. Pro appears without restarting." },
+  ]}
+/>
+
+Why each check exists:
+
+- **The signature** is the only authentication, because the provider is not signed in. A missing or wrong one gets a 401 and changes nothing. It is computed over the raw bytes, so re-formatting the JSON breaks it.
+- **The user id comes from the verified body**, never from a request header or the query string. Someone cannot reuse a valid signature for a different user's upgrade, because the user id is inside what was signed.
+- **Idempotence.** Providers deliver events more than once, and sometimes out of order. A renewal only moves your paid period forward. An ended subscription never comes back, because a new purchase has a new reference. A cancel about an old subscription cannot touch a newer one.
+
+Cancelling keeps Pro until the end of the period you paid for, then drops you to Free. Deleting your account cancels the subscription at the period end first. If the provider is down at that moment, the account is deleted anyway.
+
+## In the database
+
+Your plan, usage and window rows can be read by you and written by nobody signed in, including you. A request cannot award itself credits or a plan, because the permission is simply missing. A separate billing role writes them, and row-level security limits it to one user at a time. Usage history is append-only: that role cannot change or delete past events.
+
+## What is not verified yet
+
+- Razorpay is tested against a mocked network, with real signature checks, but not against a live test account. One real test-mode purchase is the remaining step.
+- Pricing numbers are placeholders.
+- Team seats, pooled credits, spend caps and per-agent breakdowns come with workspaces.
+
+Next in this series: the model gateway, which is where your key, our credits and these limits finally meet.
