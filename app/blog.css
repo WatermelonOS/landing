@@ -1,0 +1,458 @@
+/* How it works: nav dropdown, index, posts, diagrams */
+
+.nav.solid:not(.floating) .nav-in {
+  width: min(960px, 100%);
+  padding-left: 14px;
+  color: var(--hi);
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+}
+.nav.solid:not(.floating) .brand,
+.nav.solid:not(.floating) .icon-btn {
+  color: var(--hi);
+}
+
+/* dropdown */
+.how-menu {
+  position: relative;
+}
+.how-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+  opacity: 0.78;
+  cursor: pointer;
+}
+.how-trigger:hover,
+.how-trigger[aria-expanded="true"] {
+  opacity: 1;
+  background: var(--chip-2);
+}
+.how-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  translate: -50% 0;
+  width: min(420px, 90vw);
+  max-height: 70vh;
+  overflow: auto;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: var(--shadow-xl);
+  color: var(--fg);
+  animation: how-in 0.16s ease-out;
+}
+@keyframes how-in {
+  from {
+    opacity: 0;
+    translate: -50% -4px;
+  }
+}
+.how-group + .how-group {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.how-group-name {
+  margin: 4px 10px 2px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.how-panel a {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 9px;
+  opacity: 1;
+}
+.how-panel a:hover,
+.how-panel a:focus-visible {
+  background: var(--chip);
+}
+.how-panel a strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--hi);
+}
+.how-panel a span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--mut);
+}
+.how-panel .how-all {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--mut);
+}
+
+/* pages */
+.post-shell {
+  min-height: 100vh;
+  padding: 120px 20px 96px;
+}
+.post,
+.post-index {
+  width: min(720px, 100%);
+  margin: 0 auto;
+}
+.post-eyebrow {
+  margin: 0 0 10px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--melon);
+}
+.post h1,
+.post-index h1 {
+  margin: 0 0 14px;
+  font-size: clamp(32px, 5vw, 46px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--hi);
+}
+.post-lede {
+  margin: 0 0 14px;
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--mut);
+}
+.post-meta {
+  margin: 0 0 40px;
+  font-size: 13px;
+  color: var(--faint);
+}
+.post-back {
+  display: inline-block;
+  margin-bottom: 28px;
+  font-size: 13.5px;
+  color: var(--mut);
+}
+.post-body {
+  font-size: 16.5px;
+  line-height: 1.7;
+  color: var(--fg);
+}
+.post-body h2 {
+  margin: 2.2em 0 0.5em;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  color: var(--hi);
+}
+.post-body h3 {
+  margin: 1.6em 0 0.4em;
+  font-size: 19px;
+  color: var(--hi);
+}
+.post-body a {
+  color: var(--hi);
+  text-decoration: underline;
+  text-decoration-color: var(--melon);
+  text-underline-offset: 3px;
+}
+.post-body code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--chip);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.88em;
+}
+.post-body pre {
+  margin: 1.2em 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--chip);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.post-body pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+.post-body table {
+  width: 100%;
+  margin: 1.2em 0;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+.post-body th,
+.post-body td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.post-body th {
+  color: var(--hi);
+}
+.post-body ul,
+.post-body ol {
+  padding-left: 1.3em;
+}
+.post-note {
+  margin: 1.4em 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--melon);
+  border-radius: 10px;
+  background: var(--chip);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.post-note strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--hi);
+}
+.post-note p {
+  margin: 0;
+}
+.post-next {
+  display: block;
+  margin-top: 56px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.post-next:hover {
+  background: var(--chip);
+}
+.post-next small {
+  display: block;
+  color: var(--faint);
+}
+.post-next strong {
+  font-size: 18px;
+  color: var(--hi);
+}
+
+/* index */
+.post-index section {
+  margin-top: 40px;
+}
+.post-index h2 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.post-cards {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.post-cards a {
+  display: block;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  transition: translate 0.2s ease, box-shadow 0.2s ease;
+}
+.post-cards a:hover {
+  translate: 0 -2px;
+  box-shadow: var(--shadow);
+}
+.post-cards strong {
+  display: block;
+  font-size: 18px;
+  color: var(--hi);
+}
+.post-cards span {
+  display: block;
+  margin: 4px 0 8px;
+  color: var(--mut);
+  line-height: 1.5;
+}
+.post-cards small {
+  color: var(--faint);
+}
+
+/* sequence diagram */
+.flow {
+  margin: 2em -20px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+}
+.flow figcaption {
+  margin-bottom: 8px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.flow svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.flow-life {
+  stroke: var(--line);
+  stroke-dasharray: 3 4;
+}
+.flow-actor {
+  fill: var(--chip);
+  stroke: var(--line);
+}
+.flow-actor-name {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--hi);
+}
+.flow-step {
+  outline: none;
+  cursor: default;
+  --c: var(--hi);
+  animation: flow-in 0.5s ease-out backwards;
+  animation-delay: calc(var(--i) * 70ms);
+}
+.flow-step.melon {
+  --c: var(--melon);
+}
+.flow-step.mint {
+  --c: var(--rind);
+}
+.flow-line {
+  stroke: var(--c);
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+.flow-head {
+  fill: var(--hi);
+}
+.flow-head.melon {
+  fill: var(--melon);
+}
+.flow-head.mint {
+  fill: var(--rind);
+}
+.flow-dot {
+  fill: var(--c);
+}
+.flow-n {
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--bg);
+}
+.flow-label {
+  font-size: 11.5px;
+  fill: var(--fg);
+}
+.flow-step:hover .flow-line,
+.flow-step:focus-visible .flow-line {
+  opacity: 1;
+  stroke-width: 2.2;
+}
+.flow-step:hover .flow-label,
+.flow-step:focus-visible .flow-label {
+  fill: var(--hi);
+  font-weight: 600;
+}
+.flow-step:focus-visible .flow-dot {
+  stroke: var(--hi);
+  stroke-width: 2;
+}
+@keyframes flow-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+.flow-list {
+  margin: 14px 0 0;
+  padding-left: 1.4em;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--mut);
+}
+.flow-list li {
+  margin: 4px 0;
+}
+.flow-list strong {
+  color: var(--hi);
+  font-weight: 600;
+}
+
+/* isometric scene */
+.iso-fig {
+  margin: 2em -20px;
+  padding: 10px 20px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.iso-fig .iso {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.iso-fig figcaption {
+  text-align: center;
+  font-size: 13px;
+  color: var(--mut);
+}
+.iso-link {
+  stroke: var(--faint);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 5;
+}
+.iso-float {
+  animation: iso-bob 5s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.7s);
+}
+@keyframes iso-bob {
+  50% {
+    translate: 0 -3px;
+  }
+}
+
+/* The nav links collapse below 1180px, so the dropdown becomes a plain link. */
+.how-mobile {
+  display: none;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: inherit;
+}
+@media (max-width: 1180px) {
+  .how-mobile {
+    display: inline-block;
+  }
+}
+@media (max-width: 720px) {
+  .flow,
+  .iso-fig {
+    margin-inline: -8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-step,
+  .iso-float,
+  .how-panel {
+    animation: none;
+  }
+}

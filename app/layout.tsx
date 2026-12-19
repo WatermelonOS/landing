@@ -4,6 +4,7 @@ import { Effects, themeScript } from "@/components/effects";
 import "./globals.css";
 import "./mockup.css";
 import "./sections.css";
+import "./blog.css";
 
 const sans = Bricolage_Grotesque({ variable: "--font-sans", subsets: ["latin"], axes: ["opsz"] });
 const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
