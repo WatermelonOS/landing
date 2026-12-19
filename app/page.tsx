@@ -11,7 +11,7 @@ import { Dither } from "@/components/dither";
 import { Pricing } from "@/components/pricing";
 import { Byo, Receipts } from "@/components/review";
 import { MergeScene, PileUpScene } from "@/components/scenes";
-import { SyncScene } from "@/components/sync";
+import { DevicesScene } from "@/components/devices";
 import { CREW } from "@/lib/crew";
 import { REPO, RELEASES, TARGETS, VERSION, type Os } from "@/lib/site";
 
@@ -142,7 +142,7 @@ function Chat() {
         sub="Watermelon pulls the whole PR conversation, commit by commit, into a chat you can actually read. Reply from either side: what you write here is posted to GitHub, and what lands on GitHub shows up here."
         center
       />
-      <SyncScene />
+      <DevicesScene />
     </section>
   );
 }
