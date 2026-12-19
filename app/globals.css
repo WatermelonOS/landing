@@ -506,64 +506,62 @@ p {
 .pill-link:hover {
   background: rgb(255 255 255 / 0.85);
 }
-.pill-new {
-  padding: 2px 9px;
-  border-radius: 99px;
-  background: var(--melon);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
+.pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2da44e;
+  box-shadow: 0 0 0 3px rgb(45 164 78 / 0.18);
 }
 .hero-sub {
+  display: flex;
+  flex-direction: column;
   font-size: clamp(17px, 1.6vw, 20px);
-  line-height: 1.55;
+  line-height: 1.5;
   color: #3b3b41;
-  max-width: 30em;
+}
+.hero-sub-lead {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  height: 1.6em;
 }
 .roller {
-  position: relative;
-  display: inline-block;
-  height: 1.55em;
-  vertical-align: bottom;
+  display: inline-grid;
+  height: 1.6em;
   overflow: hidden;
-  transition: width 0.55s cubic-bezier(0.65, 0, 0.25, 1);
-  margin: 0 0.06em;
 }
 .roll-item {
-  position: absolute;
-  left: 0;
-  top: 0;
+  grid-area: 1 / 1;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 1.55em;
+  height: 1.6em;
   white-space: nowrap;
   font-family: var(--font-mono), monospace;
   font-weight: 600;
   font-size: 0.95em;
   letter-spacing: -0.02em;
-  transform: translateY(105%);
+  transform: translateY(100%);
   opacity: 0;
-  filter: blur(3px);
-  transition: transform 0.6s cubic-bezier(0.65, 0, 0.25, 1), opacity 0.45s ease, filter 0.45s ease;
+  transition: transform 0.6s cubic-bezier(0.65, 0, 0.25, 1), opacity 0.4s ease;
 }
 .roll-item.on {
   transform: none;
   opacity: 1;
-  filter: none;
 }
 .roll-item.out {
-  transform: translateY(-105%);
+  transform: translateY(-100%);
 }
 .roll-item .agent-logo {
-  width: 1.25em !important;
-  height: 1.25em !important;
+  width: 1.2em !important;
+  height: 1.2em !important;
 }
 .hero-ctas {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 .hero-os {
   display: flex;

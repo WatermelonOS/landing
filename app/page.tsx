@@ -25,11 +25,8 @@ function Hero() {
         </picture>
         <div className="hero-grain" aria-hidden />
         <div className="hero-copy">
-          <a className="pill-link rise" href={REPO} target="_blank" rel="noreferrer" style={{ "--d": 0 } as CSSProperties}>
-            <span className="pill-new">
-              <Mark name="github" size={12} />
-              GitHub
-            </span>
+          <a className="pill-link rise" href="#chat" style={{ "--d": 0 } as CSSProperties}>
+            <span className="pill-dot" aria-hidden />
             Open source is moving fast. So should maintainers.
             <span aria-hidden>→</span>
           </a>
@@ -37,7 +34,10 @@ function Hero() {
             Open source deserves <span className="dim">a better operating system.</span>
           </h1>
           <p className="hero-sub rise" style={{ "--d": 2 } as CSSProperties}>
-            Sandboxed <Roller /> that execute, test and review those PRs.
+            <span className="hero-sub-lead">
+              Sandboxed <Roller />
+            </span>
+            <span>that execute, test and review those PRs.</span>
           </p>
           <div className="hero-ctas rise" style={{ "--d": 3 } as CSSProperties}>
             <DownloadButton />
