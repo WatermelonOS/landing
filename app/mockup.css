@@ -268,6 +268,10 @@
   opacity: 1;
   transform: none;
 }
+.am-prview .am-head,
+.am-prview .am-tabs {
+  background: rgb(27 27 26 / 0.9);
+}
 .am-dither {
   position: absolute;
   inset: 0;
@@ -277,7 +281,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 55%, rgb(27 27 26 / 0.85));
+  background: linear-gradient(180deg, transparent 60%, rgb(27 27 26 / 0.35));
 }
 .pixel-field {
   width: 100%;

@@ -209,10 +209,10 @@ export function Mockup() {
       </aside>
 
       <section className="am-stage">
+        <div className="am-dither">
+          <PixelField cell={3} />
+        </div>
         <div className={`am-home ${onPr ? "gone" : ""}`}>
-          <div className="am-dither">
-            <PixelField cell={3} />
-          </div>
           <div className="am-home-center">
             <div className="am-crew">
               {["hermes", "openclaw", "antislop", "grokbot"].map((id, n) => (
