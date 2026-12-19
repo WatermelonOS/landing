@@ -613,6 +613,70 @@
   background: var(--a-raised);
   font-size: 11px;
 }
+.am-person.p-priya {
+  background: linear-gradient(135deg, #a9d8ff, #6f9dff);
+  color: #12305e;
+}
+.am-code {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: var(--a-raised-2);
+  border: 1px solid var(--a-line);
+  font: 11.5px var(--font-mono), monospace;
+  line-height: 20px;
+  color: var(--a-muted);
+}
+.am-mine {
+  display: flex;
+  justify-content: flex-end;
+}
+.am-mine-box {
+  max-width: 78%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--a-raised-2), var(--a-raised));
+  border: 1px solid var(--a-line-2);
+  box-shadow: 0 8px 24px -14px rgb(0 0 0 / 0.6);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.am-run {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.am-run-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--a-faint);
+}
+.am-run-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 11.5px;
+  color: var(--a-faint);
+}
+.am-dock .am-field {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.am-hint {
+  flex: none;
+  align-self: flex-start;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid var(--a-line-2);
+  font: 10.5px var(--font-mono), monospace;
+  line-height: 18px;
+  color: var(--a-faint);
+}
 .am-diff {
   margin-top: 8px;
   border-radius: 8px;
