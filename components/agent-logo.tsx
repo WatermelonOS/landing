@@ -25,5 +25,6 @@ export function AgentLogo({ agent, size = 28, className = "" }: { agent: CrewMem
 }
 
 export function Logo({ size = 30, className = "" }: { size?: number; className?: string }) {
-  return <img className={`wm-logo ${className}`} src={size > 64 ? "/brand/watermelon-256.png" : "/brand/watermelon-64.png"} alt="" width={size} height={size} draggable={false} />;
+  const src = size > 64 ? "/brand/watermelon-256.png" : size > 32 ? "/brand/watermelon-128.png" : "/brand/watermelon-64.png";
+  return <img className={`wm-logo ${className}`} src={src} alt="" width={size} height={size} draggable={false} />;
 }
