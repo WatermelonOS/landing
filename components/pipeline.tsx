@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { byId } from "@/lib/crew";
-import { Box, Floor, IsoDefs, Label, Lines, Shadow, at, glass, iso } from "./iso";
+import { Box, IsoDefs, Label, Lines, Shadow, at, glass, iso } from "./iso";
 import { Mark } from "./marks";
 import { AgentLogo } from "./agent-logo";
 
@@ -44,8 +44,6 @@ function Scene({ step }: { step: number }) {
   return (
     <svg className="iso pipe" viewBox="-212 -125 540 390" role="img" aria-label={`Step ${step + 1} of 4: ${STEPS[step].h}`}>
       <IsoDefs />
-      <Floor cols={14} rows={10} x={-1} y={-1} />
-
       <g className={`pp-pr ${on(0)}`}>
         <Shadow x={0} y={2.6} w={2.6} d={2.2} />
         <Box x={0} y={2.6} w={2.6} d={2.2} h={0.14} color="#ffffff" top={<PrTop />} />

@@ -137,18 +137,6 @@ export function glass({ x, y, z = 0, w, d, h, tint = "#4fb43a" }: { x: number; y
   };
 }
 
-export function Floor({ cols, rows, x = 0, y = 0 }: { cols: number; rows: number; x?: number; y?: number }) {
-  const dots: Pt[] = [];
-  for (let i = 0; i <= cols; i++) for (let j = 0; j <= rows; j++) dots.push(iso(x + i, y + j, 0));
-  return (
-    <g className="iso-floor">
-      {dots.map(([a, b], i) => (
-        <circle key={i} cx={a.toFixed(1)} cy={b.toFixed(1)} r={0.8} />
-      ))}
-    </g>
-  );
-}
-
 /** A floating mono label with a hairline leader down to the anchor point. */
 export function Label({ at: p, children, tone = "paper", lift = 22, side = "center" }: { at: Pt; children: string; tone?: "ink" | "melon" | "mint" | "paper"; lift?: number; side?: "center" | "left" | "right" }) {
   const w = children.length * 5.5 + 16;

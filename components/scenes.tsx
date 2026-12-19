@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Box, Floor, IsoDefs, Label, Lines, Shadow, iso } from "./iso";
+import { Box, IsoDefs, Label, Lines, Shadow, iso } from "./iso";
 
 const STATUS = { open: "#2da44e", review: "#e7a92f", stale: "#ff4d5f" } as const;
 
@@ -25,7 +25,6 @@ export function PileUpScene() {
   return (
     <svg className="iso pile" viewBox="-130 -45 420 280" role="img" aria-label="Pull requests piling up in three separate repositories">
       <IsoDefs />
-      <Floor cols={13} rows={6} x={-1} y={0} />
       {REPOS.map((r) => {
         const top = 0.3 + r.n * 0.2;
         return (
@@ -94,7 +93,6 @@ export function MergeScene() {
   return (
     <svg className="iso merge" viewBox="-200 -100 400 310" role="img" aria-label="Three repositories settling into one workspace">
       <IsoDefs />
-      <Floor cols={9} rows={9} x={-0.5} y={-0.5} />
       <Shadow x={X - M} y={Y - M} w={W + 2 * M} d={W + 2 * M} opacity={0.12} />
       <g className="plate">
         <Box

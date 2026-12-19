@@ -22,7 +22,7 @@
   --rind: #1f7a3a;
   --mint: #7fd35b;
   --mint-soft: #e5f6da;
-  --iso-floor: rgb(10 10 11 / 0.14);
+  --surface: linear-gradient(180deg, #ffffff 0%, #f6f5f1 100%);
   color-scheme: light;
 }
 
@@ -45,7 +45,7 @@
   --shadow-xl: 0 2px 6px rgb(0 0 0 / 0.4), 0 40px 90px -30px rgb(0 0 0 / 0.9);
   --melon-soft: #3a1419;
   --mint-soft: #132a10;
-  --iso-floor: rgb(255 255 255 / 0.14);
+  --surface: linear-gradient(180deg, #17171a 0%, #0f0f11 100%);
   color-scheme: dark;
 }
 
@@ -752,19 +752,11 @@ p {
 .split-vis {
   position: relative;
   border-radius: 26px;
-  background: radial-gradient(120% 90% at 30% 10%, var(--panel) 0%, var(--bg-2) 70%);
+  background: var(--surface);
   border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 var(--panel);
   padding: clamp(14px, 3vw, 34px);
   overflow: hidden;
-}
-.split-vis::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0);
-  background-size: 18px 18px;
-  mask-image: radial-gradient(70% 70% at 50% 50%, #000, transparent);
-  pointer-events: none;
 }
 .stats {
   margin: 0;
@@ -840,9 +832,6 @@ p {
   width: 100%;
   height: auto;
   overflow: visible;
-}
-.iso-floor circle {
-  fill: var(--iso-floor);
 }
 .iso-shadow {
   fill: #0a0a0b;
@@ -989,9 +978,7 @@ p {
   top: 96px;
   border-radius: 26px;
   border: 1px solid var(--line);
-  background-color: var(--panel);
-  background-image: radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0);
-  background-size: 14px 14px;
+  background: var(--surface);
   padding: 22px 22px 18px;
   overflow: hidden;
 }
@@ -1220,7 +1207,7 @@ p {
 .receipt {
   border-radius: 22px;
   border: 1px solid var(--line);
-  background: var(--panel);
+  background: var(--surface);
   overflow: hidden;
 }
 .receipt.skim {
@@ -1399,7 +1386,7 @@ p {
   padding: 24px;
   border-radius: 22px;
   border: 1px solid var(--line);
-  background: var(--panel);
+  background: var(--surface);
 }
 .byo-card h3 {
   font-size: 20px;
@@ -1503,7 +1490,7 @@ p {
   padding: 22px;
   border-radius: 22px;
   border: 1px solid var(--line);
-  background: var(--panel);
+  background: var(--surface);
   overflow: hidden;
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease, opacity 0.9s, border-color 0.3s;
 }
@@ -1511,18 +1498,6 @@ p {
   transform: translateY(-4px);
   border-color: var(--line-2);
   box-shadow: var(--shadow);
-}
-.crew-card::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 200px;
-  height: 140px;
-  background-image: radial-gradient(circle at 1px 1px, var(--line-2) 1px, transparent 0);
-  background-size: 8px 8px;
-  mask-image: radial-gradient(100% 100% at 100% 0%, #000, transparent 70%);
-  pointer-events: none;
 }
 .crew-card > * {
   position: relative;
@@ -1608,9 +1583,7 @@ p {
   place-items: center;
   min-height: 230px;
   padding: 22px;
-  background-color: var(--bg-2);
-  background-image: radial-gradient(circle at 1px 1px, var(--line-2) 1px, transparent 0);
-  background-size: 12px 12px;
+  background: linear-gradient(180deg, var(--bg-2) 0%, var(--panel) 100%);
   border-bottom: 1px solid var(--line);
   overflow: hidden;
 }
@@ -2184,7 +2157,7 @@ p {
 .dl-card {
   border-radius: 22px;
   border: 1px solid var(--line);
-  background: var(--panel);
+  background: var(--surface);
   overflow: hidden;
   transition: border-color 0.25s ease, opacity 0.9s, transform 0.9s;
 }
