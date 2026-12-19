@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { byId } from "@/lib/crew";
 import { AgentLogo } from "./agent-logo";
-import { Dock, I, Ico, Mine, Msg, PrCard, PrHead, Sidebar, type Run } from "./app-ui";
+import { Dock, I, Ico, Mine, Msg, Person, PrCard, PrHead, Sidebar, type Run } from "./app-ui";
 import { Mark } from "./marks";
 import { PixelField } from "./pixel-field";
 
@@ -22,7 +22,7 @@ const LOOP = 15000;
 const HOP = 1100;
 const ITEMS: Item[] = [
   { at: 500, from: "gh", who: "priya", text: "Does this still work when the PR comes from a fork?" },
-  { at: 2800, from: "wm", who: "nihal", text: "@hermes-gc can you check forks across the workspace?" },
+  { at: 2800, from: "wm", who: "FirePheonix", text: "@hermes-gc can you check forks across the workspace?" },
   {
     at: 5800,
     from: "gh",
@@ -33,7 +33,7 @@ const ITEMS: Item[] = [
     verdict: ["requested changes", "changes"],
     run: { tools: 5, took: "1m 12s", files: [["clone.ts", 2, 1]] },
   },
-  { at: 8600, from: "wm", who: "nihal", text: "@openclaw-gc push the fix please" },
+  { at: 8600, from: "wm", who: "FirePheonix", text: "@openclaw-gc push the fix please" },
   {
     at: 11000,
     from: "gh",
@@ -156,7 +156,7 @@ function LaptopApp({ t }: { t: number }) {
           <div className="am-thread">
             <PrCard />
             {items.map((i) =>
-              i.who === "nihal" ? (
+              i.who === "FirePheonix" ? (
                 <Mine key={i.at}>
                   <Body text={i.text} mention="am-mention" />
                 </Mine>
@@ -250,9 +250,7 @@ function Avatar({ i, size }: { i: Item; size: number }) {
   return i.agent ? (
     <AgentLogo agent={byId(i.agent)} size={size} />
   ) : (
-    <span className={`dv-person p-${i.who}`} style={{ width: size, height: size, fontSize: size * 0.45 }}>
-      {i.who[0].toUpperCase()}
-    </span>
+    <Person who={i.who} className="dv-person" style={{ width: size, height: size, fontSize: size * 0.45 }} />
   );
 }
 
@@ -280,7 +278,7 @@ function GitHubPhone({ t }: { t: number }) {
       </div>
       <div className="ph-state">
         <span className="ph-open">Open</span>
-        <small>nihal wants to merge 4 commits</small>
+        <small>FirePheonix wants to merge 4 commits</small>
       </div>
       <div className="ph-tabs">
         <span className="on">Conversation</span>

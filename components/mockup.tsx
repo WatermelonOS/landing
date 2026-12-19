@@ -28,7 +28,7 @@ const T = {
 const TESTS = 80;
 const TERMINAL: [number, string, string?][] = [
   [4300, "Sandbox ready · Blaxel 2 CPU / 4 GB · keys via proxy", "dim"],
-  [4900, "~/ws $ git clone Git-Crew/pr-agent-clone -b nihal/ws-clone"],
+  [4900, "~/ws $ git clone Git-Crew/pr-agent-clone -b FirePheonix/ws-clone"],
   [5300, "~/ws $ git clone Git-Crew/gitcrew-worker", "dim"],
   [5700, "~/ws $ git clone Git-Crew/gitcrew-sandbox", "dim"],
   [6400, "~/ws $ pnpm -r test"],

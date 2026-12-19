@@ -38,9 +38,24 @@ export const I = {
   refresh: "M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5",
 };
 
+const PHOTOS: Record<string, string> = { FirePheonix: "/people/firepheonix.png" };
+
+/** A teammate's avatar: their GitHub photo when we have one, otherwise their initial. */
+export function Person({ who, className = "am-person", style }: { who: string; className?: string; style?: CSSProperties }) {
+  const src = PHOTOS[who];
+  return src ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img className={`${className} photo`} src={src} alt="" style={style} />
+  ) : (
+    <span className={`${className} p-${who}`} style={style}>
+      {who[0].toUpperCase()}
+    </span>
+  );
+}
+
 const SIDE = [
   { repo: "pr-agent-clone", role: "frontend", count: 50, prs: [
-    { n: 170, title: "nihal/ws-clone", add: 315, del: 34, at: "2h", agents: ["hermes", "openclaw"] },
+    { n: 170, title: "FirePheonix/ws-clone", add: 315, del: 34, at: "2h", agents: ["hermes", "openclaw"] },
     { n: 169, title: "priya/retry-result-cache", add: 295, del: 75, at: "8h", agents: ["antislop"] },
     { n: 168, title: "priya/usage-popover", add: 276, del: 117, at: "11h", agents: ["ponytail"] },
   ] },
@@ -122,7 +137,7 @@ export function PrHead({ count, checks }: { count: number; checks: "run" | "fail
         <span className="am-crumb">pr-agent-clone #170</span>
         <span className="grow" />
         <span className="am-branch">
-          <Ico d={I.branch} size={11} /> nihal/ws-clone → main
+          <Ico d={I.branch} size={11} /> FirePheonix/ws-clone → main
         </span>
       </header>
       <div className="am-tabs">
@@ -144,7 +159,7 @@ export function PrCard() {
   return (
     <article className="am-card">
       <div className="am-card-top">
-        <span className="am-person">N</span> <b>nihal</b> opened this pull request · 2h ago
+        <Person who="FirePheonix" /> <b>FirePheonix</b> opened this pull request · 2h ago
       </div>
       <h4>Clone every repo in the workspace into the sandbox</h4>
       <p>Sandboxes now check out every repo in the active workspace at the PR&apos;s branch, so cross-repo tests run against the right code.</p>
@@ -178,7 +193,7 @@ export function Msg({ agent, who, at = "now", verdict, run, children }: { agent?
   return (
     <div className={`am-msg pop ${agent ? "agent" : ""}`} style={agent ? ({ "--ac": agent.color } as CSSProperties) : undefined}>
       <div className="am-msg-head">
-        {agent ? <AgentLogo agent={agent} size={20} /> : <span className={`am-person p-${who}`}>{who?.[0].toUpperCase()}</span>}
+        {agent ? <AgentLogo agent={agent} size={20} /> : <Person who={who ?? "?"} />}
         <b>{agent ? agent.name : who}</b>
         {agent && <span className="am-tag">AGENT</span>}
         {verdict}

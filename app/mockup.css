@@ -613,6 +613,11 @@
   background: var(--a-raised);
   font-size: 11px;
 }
+.am-person.photo,
+.dv-person.photo {
+  object-fit: cover;
+  background: none;
+}
 .am-person.p-priya {
   background: linear-gradient(135deg, #a9d8ff, #6f9dff);
   color: #12305e;
