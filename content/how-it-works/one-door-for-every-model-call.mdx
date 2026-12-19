@@ -1,0 +1,62 @@
+export const meta = {
+  title: "One door for every model call",
+  summary: "How Watermelon decides whose key pays for a model call, why your own key is never blocked, and how a key can be handed to an agent without being able to leak.",
+  group: "Billing and usage",
+  order: 2,
+  change: "add-model-gateway",
+  date: "2026-12-20",
+  minutes: 6,
+};
+
+Keys are encrypted, and credits are counted. The model gateway, from `add-model-gateway`, is the one place where the two meet, and the only code allowed to take a key out of storage for an agent run.
+
+## One question, asked once
+
+For a person and a model, whose key pays, and is that allowed right now?
+
+If every agent runtime answered that itself, one of them would one day forget the limit check, or log a key. So the answer lives in one small function with no side effects, and the rest of the server only asks it.
+
+<Flow
+  title="Routing one model call"
+  actors={["Runtime", "Gateway", "Database"]}
+  steps={[
+    { from: 0, to: 1, label: "route(user, openai/gpt-5)", note: "The runtime names the model as provider/model. Anything outside the catalog is refused before any key is touched." },
+    { from: 1, to: 2, label: "read three small things", note: "Which keys exist (status only, no values), the person's fallback setting, and their plan and windows. No decryption yet.", tone: "melon" },
+    { from: 1, to: 1, label: "decide", note: "A pure function: own key if there is a working one, else managed if all four conditions hold, else a specific reason." },
+    { from: 1, to: 2, label: "decrypt, only now", note: "Only on the own-key path is the key opened, and the use is written to the audit log with a fixed reason.", tone: "mint" },
+    { from: 1, to: 0, label: "route object", note: "The runtime gets the source and the key inside a sealed object." },
+    { from: 0, to: 1, label: "settle(route, tokens)", note: "After the run, tokens are recorded. Whether credits are charged comes from the route taken, not from the caller." },
+  ]}
+/>
+
+## The rule
+
+1. **Your own key, if you have a working one.** This is never held back by your plan or your limits. You are paying the provider yourself, so Watermelon has nothing to meter. It records the tokens for your history, at 0 credits.
+2. **Otherwise managed credits**, but only when all four hold: you have not turned the fallback off, your plan includes managed models, the server holds a key for that provider, and both credit windows have room.
+3. **Otherwise a refusal that says why**, in this order: fallback is off, you need Pro, managed models aren't available for that provider, or your limit is reached with its reset time.
+
+The same function builds the model picker. `GET /models` runs it for every model in the catalog, so what the app shows as "yours", "credits" or "unavailable, and why" is exactly what a run will do. A test goes through every model and checks the picker and a real run agree.
+
+<Note title="Why a rejected key falls back instead of failing">
+  A key the provider has refused is as good as missing. Failing the run would only stop someone with credits to spend. If you would rather it fail, turn off the fallback in Settings, and the error will say so in plain words.
+</Note>
+
+## Handing over a key without being able to leak it
+
+The runtime needs the real key to call the provider. The risk is the object carrying it: a route passed to a logger, an error report, or `JSON.stringify` in a debugging session.
+
+So the key lives in a private field of the route object. JSON, string conversion, template strings and Node's `inspect` (which `console.log` uses) all return the same placeholder: `[ModelRoute: key hidden]`. Getting the key takes an explicit `apiKey()` call. A test serializes the route every way we could think of and checks the key never appears.
+
+Watermelon's own keys for managed runs are server configuration only. They are never written to the database, never listed, and never sent to the app.
+
+## Settling the bill
+
+After a run, `settle` records the tokens. It takes the **route**, not a flag: a caller cannot report a managed run as an own-key one to avoid being charged. Credits follow the model class from the billing post, so the same million tokens cost 20 on a small model and 500 on a large one. Fifteen runs finishing at once add up to the exact total, and a run that used no tokens writes nothing.
+
+## What is not built yet
+
+- This change never calls a model. Mastra does that in the runtime change, and it will take a route from here.
+- If a key passes this check but the provider refuses it mid-run, the run is not retried on credits yet.
+- The desktop's fallback toggle still shows the mock settings; the server side is ready for it.
+
+Next in the series: finding your pull requests, the GitHub App.
