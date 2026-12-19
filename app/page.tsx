@@ -18,13 +18,12 @@ import { REPO, RELEASES, TARGETS, VERSION, type Os } from "@/lib/site";
 function Hero() {
   return (
     <HeroMotion>
-      <div className="hero-card">
-        <picture className="hero-sky" aria-hidden>
-          <source media="(max-width: 760px)" srcSet="/sky-sm.webp" />
-          <img src="/sky.webp" alt="" fetchPriority="high" />
-        </picture>
-        <div className="hero-grain" aria-hidden />
-        <div className="hero-copy">
+      <picture className="hero-sky" aria-hidden>
+        <source media="(max-width: 760px)" srcSet="/sky-sm.webp" />
+        <img src="/sky.webp" alt="" fetchPriority="high" />
+      </picture>
+      <div className="hero-grain" aria-hidden />
+      <div className="hero-copy">
           <a className="pill-link rise" href="#chat" style={{ "--d": 0 } as CSSProperties}>
             <span className="pill-dot" aria-hidden />
             Open source is moving fast. So should maintainers.
@@ -54,7 +53,6 @@ function Hero() {
               ))}
             </span>
           </div>
-        </div>
       </div>
     </HeroMotion>
   );

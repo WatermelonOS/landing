@@ -351,81 +351,27 @@ p {
 .hero {
   position: relative;
 }
+.hero-pin {
+  padding: 10px;
+}
 .hero.pinned {
   height: 230vh;
-}
-.hero-pin {
-  position: relative;
-  padding: 10px;
 }
 .hero.pinned .hero-pin {
   position: sticky;
   top: 0;
   height: 100vh;
-  overflow: hidden;
-}
-.hero.pinned .hero-copy {
-  opacity: calc(1 - var(--hp, 0) * 1.8);
-  transform: translateY(calc(var(--hp, 0) * -70px));
-  filter: blur(calc(var(--hp, 0) * 6px));
-}
-.hero.pinned .hero-card {
-  height: calc(100vh - 20px);
-  min-height: 0;
-}
-.hero-mock {
-  position: absolute;
-  z-index: 3;
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
-  will-change: transform;
-}
-.hero-mock .am {
-  animation: mock-in 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s both;
-}
-.pop {
-  animation: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
-}
-@keyframes pop {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
-  }
-}
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes mock-in {
-  from {
-    opacity: 0;
-    translate: 70px 40px;
-  }
-}
-.hero:not(.pinned) .hero-mock {
-  position: relative;
-  margin: 36px auto -40px;
-  width: calc(1180px * var(--mock-s, 0.3));
-  height: calc(720px * var(--mock-s, 0.3));
-}
-.hero:not(.pinned) .hero-mock .am {
-  zoom: var(--mock-s, 0.3);
 }
 .hero-card {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: min(980px, calc(100svh - 20px));
-  border-radius: 30px;
+  border-radius: 28px;
   background: #e9f3ec;
   box-shadow: inset 0 0 0 1px rgb(10 10 11 / 0.06);
+}
+.hero.pinned .hero-card {
+  height: 100%;
 }
 .hero-sky {
   position: absolute;
@@ -437,7 +383,7 @@ p {
   height: 100%;
   object-fit: cover;
   object-position: 70% 40%;
-  transform: scale(calc(1.04 + var(--hero-p, 0) * 0.06));
+  transform: scale(calc(1.04 + var(--hp, 0) * 0.05));
   transform-origin: 60% 30%;
 }
 .hero-grain {
@@ -448,42 +394,33 @@ p {
   mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .3 0 0 0 0 .3 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-.hero-card::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 22%;
-  z-index: 1;
-  pointer-events: none;
-  background: linear-gradient(180deg, transparent, rgb(250 250 248 / 0.55));
-}
 .hero-copy {
   position: relative;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 24px;
-  width: min(1100px, 100%);
-  padding: 150px clamp(24px, 5.6vw, 88px) 0;
+  gap: 22px;
+  padding: clamp(110px, 16vh, 150px) clamp(22px, 5.6vw, 88px) 0;
   color: #0a0a0b;
 }
-.hero-copy .h-hero {
-  max-width: 13.5em;
-  font-size: clamp(2.6rem, 5vw, 4.6rem);
-}
-.hero-copy .h-hero .dim {
-  display: block;
+.hero.pinned .hero-copy {
+  opacity: calc(1 - var(--hp, 0) * 1.8);
+  transform: translateY(calc(var(--hp, 0) * -70px));
+  filter: blur(calc(var(--hp, 0) * 6px));
 }
 .hero-copy > :not(h1) {
   max-width: min(500px, 100%);
 }
 .hero-copy .h-hero {
+  max-width: 13.5em;
+  font-size: clamp(2.4rem, 5vw, 4.6rem);
   background: linear-gradient(180deg, #0a0a0b 0%, #34343a 100%);
   -webkit-background-clip: text;
   background-clip: text;
 }
 .hero-copy .h-hero .dim {
+  display: block;
   background: linear-gradient(180deg, #5c5f6a 0%, #8f929c 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -492,7 +429,7 @@ p {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 5px 13px 5px 5px;
+  padding: 6px 14px 6px 12px;
   border-radius: 99px;
   font-size: 13.5px;
   color: #2a2a2f;
@@ -587,6 +524,55 @@ p {
     opacity: 0;
     transform: translateY(14px);
     filter: blur(6px);
+  }
+}
+.hero-mock {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.hero-mock .am {
+  animation: mock-in 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s both;
+}
+@keyframes mock-in {
+  from {
+    opacity: 0;
+    translate: 60px 40px;
+  }
+}
+.hero:not(.pinned) .hero-copy {
+  padding-bottom: 8px;
+}
+.hero:not(.pinned) .hero-mock {
+  position: relative;
+  z-index: 1;
+  margin: 44px auto calc(-0.22 * 720px * var(--mock-s, 0.3));
+  width: calc(1180px * var(--mock-s, 0.3));
+  height: calc(720px * var(--mock-s, 0.3));
+}
+.hero:not(.pinned) .hero-mock .am {
+  zoom: var(--mock-s, 0.3);
+}
+.pop {
+  animation: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
