@@ -1,0 +1,94 @@
+export const meta = {
+  title: "Keys that can't leak",
+  summary: "How a model key you paste into Watermelon is encrypted, why the app can never read it back, and what a stolen database is worth.",
+  group: "Keys and secrets",
+  order: 1,
+  change: "add-keys-and-secrets",
+  date: "2026-12-20",
+  minutes: 7,
+};
+
+On the free plan, your agents run on your own model keys. That makes the key the most valuable thing Watermelon ever holds for you, so the spec for it starts from one sentence: someone who gets a copy of the database must learn nothing.
+
+This post walks through `add-keys-and-secrets`: what happens to a key from the moment you paste it.
+
+## Two locks, not one
+
+A key is never stored as is, and never stored under a single secret. Each key gets its own random **data key**, and that data key is locked again by a **master key** that is not in the database.
+
+<IsoScene
+  title="Envelope encryption"
+  caption="The key is locked with its own data key. The data key is locked with the master key. The database holds only the two locked boxes."
+  viewBox="-150 -60 420 270"
+  blocks={[
+    { x: 0, y: 1, w: 2.4, d: 2.4, h: 0.5, color: "#ffe3e6", label: "your key", tone: "melon" },
+    { x: 3.6, y: 0, w: 2.4, d: 2.4, h: 0.8, color: "#e5f6da", label: "data key", tone: "mint" },
+    { x: 7.2, y: 1, w: 2.4, d: 2.4, h: 1.1, color: "#f3f1ea", label: "master key", tone: "ink" },
+    { x: 3.6, y: 4.4, w: 2.4, d: 2.4, h: 0.5, color: "#f3f1ea", label: "database", tone: "paper" },
+  ]}
+  links={[[0, 1], [1, 2], [0, 3], [1, 3]]}
+/>
+
+Both locks are AES-256-GCM, which also detects tampering. Both also bind the key's id, its owner and its provider into the lock. If someone with database access copies your locked key into another user's row, it no longer opens: the owner is wrong.
+
+Why one data key per key, and not one per person? If a data key ever leaked, it would open one key, not all of yours. And rotating the master key means re-wrapping 60 bytes per row, not re-encrypting everything.
+
+## From paste to saved
+
+<Flow
+  title="Saving a key"
+  actors={["App", "Server", "Database", "Provider"]}
+  steps={[
+    { from: 0, to: 1, label: "PUT /keys/openai", note: "The app sends the key once, to the server (over HTTPS in production). It is checked for shape: one token, 8 to 500 characters, no spaces." },
+    { from: 1, to: 1, label: "lock it", note: "The server makes a data key, encrypts the key with it, and wraps the data key with the master key. The plaintext lives only in this function.", tone: "melon" },
+    { from: 1, to: 2, label: "store the two boxes", note: "The database gets the ciphertext, the wrapped data key, the last four characters and a label for which master key was used. A replaced key's old row is deleted, not kept." },
+    { from: 1, to: 3, label: "test the key", note: "After the database is done, the server makes one cheap authenticated call to the provider, to a fixed address, with the key in a header and never in a URL.", tone: "mint" },
+    { from: 3, to: 1, label: "ok or rejected", note: "A 401 or 403 means rejected. A rate limit, a server error or no network means we cannot tell, and the saved status stays as it was." },
+    { from: 1, to: 0, label: "masked answer", note: "The app gets the provider, the last four characters and the status. Never the key." },
+  ]}
+/>
+
+The provider call is made after the database work, so a slow provider never holds a database connection open.
+
+## Write-only, enforced by the database
+
+Hiding the key in the UI is not security. The rule has to hold even if the server's own query code is tricked, so it is a database permission.
+
+- The role that handles signed-in requests can read a key's provider, last four characters and status. It has **no permission at all** on the three encryption columns, and it cannot write the table. A query that asks for the ciphertext, directly or with `SELECT *`, is refused by Postgres.
+- A separate key-service role is the only one that can touch those columns, and row-level security limits it to the current user's rows.
+- Account deletion removes your keys in the same transaction, not 30 days later.
+
+<Note title="An honest limit">
+  In production the app's database login may switch to the key-service role. That stops mistakes and every ordinary query, and a user's rows stay separate after the switch, but injected SQL could still make the switch. The full answer is a separate database login for the key service, and it is written down as a deployment step rather than claimed as done.
+</Note>
+
+## Using a key
+
+Nothing in the API can return a key. The model gateway, built next, will call one server-side function, `resolveKey(user, provider, reason)`. It decrypts in memory, writes an audit entry, and hands the value to its caller, which uses it for one model call and drops it.
+
+Every add, replace, remove and use appears in your own audit list as the action, the provider and, for a use, a short fixed reason such as "run". Never the value. The reason is limited to a few lowercase letters so free text can never reach a log.
+
+If a provider starts refusing a key, the status turns to Rejected, and the next run fails immediately with "Your OpenAI key was rejected" instead of waiting on a doomed call.
+
+## What a stolen database is worth
+
+<Flow
+  title="Someone copies the database"
+  actors={["Thief", "Database copy", "Master key"]}
+  steps={[
+    { from: 0, to: 1, label: "reads the rows", note: "They see provider names, last four characters, statuses and dates." },
+    { from: 0, to: 1, label: "tries the ciphertext", note: "Each key is locked under its own random data key, so there is nothing to brute-force from the data alone.", tone: "melon" },
+    { from: 0, to: 2, label: "needs the master key", note: "The master key is not in the database. Today it is a local key (a file kept outside the repo in development, an environment value in production), and the plan is a cloud KMS key with its own access rules.", tone: "mint" },
+  ]}
+/>
+
+The master key today is a local one standing in for a cloud KMS. The wrapping code sits behind a two-method interface, so moving to a KMS means writing one adapter, and every saved row already records which master key locked it.
+
+## How it was tested
+
+- The crypto has its own tests: a round trip, a different master key, a changed owner or provider, one flipped bit anywhere in either box, truncation, and the longest and a non-ASCII key.
+- The database tests try to read the encryption columns as the signed-in role, five different ways, and expect "permission denied" each time. They also check that other users' rows are invisible and that deleting a user removes their keys.
+- The route tests save a key and check that no response, list, audit entry or log line ever contains it.
+- That last test found something. A failing dependency that put a key into its own error message would have ended up in the log, because the shared handler logs messages. Key routes now replace any unexpected error with a fixed message and keep only its type name.
+
+Next in this series: the model gateway, which is where `resolveKey` is used, and how Watermelon chooses between your key and its own credits.
