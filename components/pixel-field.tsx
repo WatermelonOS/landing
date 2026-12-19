@@ -30,8 +30,13 @@ function noise(x: number, y: number) {
 const fbm = (x: number, y: number) => noise(x, y) * 0.55 + noise(x * 2.1, y * 2.1) * 0.3 + noise(x * 4.3, y * 4.3) * 0.15;
 const ridge = (u: number, seed: number, base: number, amp: number) => base - amp * (fbm(u * 3.2 + seed, seed) * 0.8 + noise(u * 14 + seed, seed) * 0.2);
 
-/** The desktop app's dithered sky: drifting clouds over two ridge lines, drawn at 1/cell resolution. */
-export function PixelField({ cell = 3, ink = 236 }: { cell?: number; ink?: number }) {
+export type FieldVariant = "sky" | "fade" | "clouds";
+
+/**
+ * Ordered dithering drawn at 1/cell resolution. `sky` is the desktop app's clouds over two ridge lines,
+ * `fade` a ramp that thickens toward the bottom, `clouds` the drifting clouds alone.
+ */
+export function PixelField({ cell = 3, ink = 236, variant = "sky" }: { cell?: number; ink?: number; variant?: FieldVariant }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -59,6 +64,21 @@ export function PixelField({ cell = 3, ink = 236 }: { cell?: number; ink?: numbe
       const soft = 40;
       const strong = 92;
       const data = img.data;
+      if (variant !== "sky") {
+        for (let y = 0; y < h; y++) {
+          const v = y / h;
+          for (let x = 0; x < w; x++) {
+            let f: number;
+            if (variant === "fade") f = Math.pow(v, 1.6) * 0.5 + (fbm(x * 0.03 + t * 0.04, y * 0.06 - t * 0.02) - 0.5) * 0.35;
+            else f = Math.max(0, fbm(x * 0.022 + t * 0.035, y * 0.045 - t * 0.01) - 0.44) * 1.7;
+            const i = (y * w + x) * 4;
+            data[i] = data[i + 1] = data[i + 2] = ink;
+            data[i + 3] = f > BAYER[(y & 7) * 8 + (x & 7)] ? (f > 0.66 ? strong * 0.8 : soft) : 0;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        return;
+      }
       const far = new Float32Array(w);
       const near = new Float32Array(w);
       for (let x = 0; x < w; x++) {
@@ -111,7 +131,7 @@ export function PixelField({ cell = 3, ink = 236 }: { cell?: number; ink?: numbe
       ro.disconnect();
       io.disconnect();
     };
-  }, [cell, ink]);
+  }, [cell, ink, variant]);
 
   return <canvas ref={ref} className="pixel-field" />;
 }

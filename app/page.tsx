@@ -225,6 +225,7 @@ function Crew() {
       <div className="crew">
         {CREW.map((a, n) => (
           <article key={a.id} className="crew-card reveal" style={{ "--ac": a.color, "--i": n } as CSSProperties}>
+            <Dither tone="light" cell={3} variant="fade" />
             <div className="crew-top">
               <AgentLogo agent={a} size={64} />
               <span className={`crew-kind ${a.kind}`}>{a.kind === "sandboxed" ? "Runs in a sandbox" : "Reads and replies"}</span>
@@ -294,6 +295,7 @@ function Download() {
       <div className="dl-grid">
         {OS_CARDS.map((c) => (
           <div key={c.os} className={`dl-card reveal ${c.os}`}>
+            <Dither tone="light" cell={3} variant="clouds" />
             <div className="dl-card-h">
               <span className="dl-card-ic">
                 <Mark name={c.mark} size={22} />

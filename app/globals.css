@@ -23,6 +23,7 @@
   --mint: #7fd35b;
   --mint-soft: #e5f6da;
   --surface: linear-gradient(180deg, #ffffff 0%, #f6f5f1 100%);
+  --surface-deep: linear-gradient(180deg, #ffffff 0%, #f3f1ec 50%, #e4e1d9 100%);
   color-scheme: light;
 }
 
@@ -46,6 +47,7 @@
   --melon-soft: #3a1419;
   --mint-soft: #132a10;
   --surface: linear-gradient(180deg, #17171a 0%, #0f0f11 100%);
+  --surface-deep: linear-gradient(180deg, #1c1c1f 0%, #121214 50%, #08080a 100%);
   color-scheme: dark;
 }
 
@@ -1474,7 +1476,7 @@ p {
   padding: 22px;
   border-radius: 22px;
   border: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--surface-deep);
   overflow: hidden;
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease, opacity 0.9s, border-color 0.3s;
 }
@@ -2139,9 +2141,10 @@ p {
   gap: 14px;
 }
 .dl-card {
+  position: relative;
   border-radius: 22px;
   border: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--surface-deep);
   overflow: hidden;
   transition: border-color 0.25s ease, opacity 0.9s, transform 0.9s;
 }
@@ -2154,7 +2157,10 @@ p {
   gap: 14px;
   padding: 20px;
   border-bottom: 1px solid var(--line);
-  background: linear-gradient(180deg, var(--bg-2), var(--panel));
+}
+.dl-card > :not(.dither) {
+  position: relative;
+  z-index: 1;
 }
 .dl-card-ic {
   display: grid;

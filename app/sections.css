@@ -15,6 +15,24 @@
 .dither.light {
   opacity: 0.8;
 }
+[data-theme="dark"] .dither.light .pixel-field {
+  filter: invert(1);
+}
+.crew-card > .dither,
+.dl-card > .dither {
+  position: absolute;
+  z-index: 0;
+  top: auto;
+  height: 96px;
+  opacity: 0.7;
+  mask-image: linear-gradient(180deg, transparent, #000 60%);
+}
+.crew-card {
+  padding-bottom: 76px;
+}
+.dl-card-list {
+  padding-bottom: 72px;
+}
 .plan .dither {
   opacity: 0.75;
   mask-image: linear-gradient(180deg, #000 30%, rgb(0 0 0 / 0.35) 75%, #000);
