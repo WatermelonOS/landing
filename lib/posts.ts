@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import type { ComponentType } from "react";
 
-export const GROUPS = ["Start here", "Sign-in and accounts", "Keys and secrets", "Billing and usage"] as const;
+export const GROUPS = ["Start here", "Sign-in and accounts", "Keys and secrets", "Billing and usage", "GitHub"] as const;
 export type Group = (typeof GROUPS)[number];
 
 export type PostMeta = {

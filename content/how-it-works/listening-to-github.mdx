@@ -1,0 +1,90 @@
+export const meta = {
+  title: "Listening to GitHub without keeping its words",
+  summary: "How the server verifies and records GitHub's webhooks, finds @mentions safely, decides who can see which repository, and applies a per-repo policy, while storing no comment text at all.",
+  group: "GitHub",
+  order: 1,
+  change: "add-github-app-intake",
+  date: "2026-12-20",
+  minutes: 9,
+};
+
+Agents work on pull requests, so the server has to learn what happens on GitHub: a new comment, a new installation, a repository removed. `add-github-app-intake` is the receiving end. It has one rule above the rest: the database holds **identifiers, never words**.
+
+## The webhook
+
+GitHub sends an HTTP request for each event. Anyone on the internet can send one too, so the first thing the endpoint does is check a signature.
+
+<Flow
+  title="One delivery"
+  actors={["GitHub", "Webhook", "Database"]}
+  steps={[
+    { from: 0, to: 1, label: "POST /github/webhook", note: "The request carries the event name, a delivery id, and an HMAC-SHA256 signature of the exact bytes sent." },
+    { from: 1, to: 1, label: "verify signature", note: "Computed over the raw body before it is parsed, compared in constant time. Missing, wrong, SHA-1 or re-formatted bodies all get 401 and nothing is stored.", tone: "melon" },
+    { from: 1, to: 1, label: "reduce to ids", note: "The payload is cut down in memory to numbers, the sender and the agent handles mentioned. The text is dropped here.", tone: "mint" },
+    { from: 1, to: 2, label: "one transaction", note: "Record the delivery id (unique), apply installation and repository changes, queue work if an agent was mentioned. If any step fails, none of it is kept." },
+    { from: 1, to: 0, label: "200", note: "A delivery id seen before changes nothing and still answers 200, so GitHub stops retrying." },
+  ]}
+/>
+
+Recording the delivery id and applying the change in the same transaction is what makes retries safe. If applying fails, the id is not recorded, and GitHub's redelivery gets a clean run. If two copies arrive at once, the database's unique id lets exactly one through.
+
+## What is kept, and what is not
+
+A comment on a pull request carries private discussion: code, plans, sometimes secrets pasted by mistake. A server that only needs to know *that an agent was mentioned* has no business keeping it.
+
+So the delivery row has columns for the installation, repository, pull request number, comment id, sender, whether the sender is a bot, whether the pull request is from a fork, and **up to five agent handles**. There is no column for text, titles, branch names or diffs, and the schema check that runs in the tests fails if one is added. A test sends a comment containing a made-up secret and a made-up title, then searches every table for them.
+
+## Finding a mention
+
+`@hermes-gc` should wake an agent. Naive matching goes wrong in ways that matter:
+
+- A mention inside a code block, a code span or a quoted reply is someone *discussing* the agent, not asking it. Those are removed first.
+- A mention hidden in an HTML comment does not show on GitHub, so it must not trigger anything.
+- `joe@hermes-gc.com` is an email address.
+- Watermelon's own comments are written by a bot. If bots could mention agents, one reply could start another run, forever. A bot sender never produces a mention.
+- Only a *new* comment or submitted review counts. Editing an old one to add a mention later is ignored.
+
+<Note title="A real bug found by a stress test">
+  The first version of the parser used regular expressions to remove code. A test fed it sixty thousand backticks in a row and it took four seconds, because the pattern re-scanned the whole string from every position. On a public endpoint that is a way to tie up the server. Both the code-span and code-fence removal are now single passes over the text, and the same input takes two milliseconds. The test stays, with a time limit.
+</Note>
+
+## Who can see which repository
+
+An organisation can install the app on *selected* repositories. A member of that organisation may be able to open some of them and not others. If Watermelon showed every repository in an installation to every member, it would leak the names of private repositories.
+
+So there are two layers of membership, both taken from GitHub's answers to the person's **own** token:
+
+- which **installations** they belong to, and whether they administer them (the owner of a personal account, or an organisation admin);
+- which **repositories** in them they can open.
+
+The desktop app sends its GitHub token to `POST /github/sync` once. The server makes its calls to GitHub, rewrites that person's rows to match, and forgets the token: it is not stored, not logged and not in any error. If GitHub fails halfway, nothing changes. Whatever GitHub no longer lists is removed, which is how losing access on GitHub takes effect here.
+
+Visibility is enforced by the database. Row-level security on `repositories` and `repo_policies` only passes rows the signed-in person has access rows for, so a bug in a route cannot show them someone else's repository.
+
+## Policy
+
+Each repository has a policy that decides what agents may do there. The defaults are the cautious ones.
+
+| Setting | Default |
+| --- | --- |
+| Allowed agents | all |
+| Sandboxed agents (those that run code) | off |
+| Agents may push | off |
+| Pull requests from forks | conversational agents only |
+| Who may summon | people with write access |
+
+Only an administrator of the installation, who can also open the repository, can change them. A member who is not an administrator is refused at the route and, as a second layer, the database ignores their update. Turning on pushing is refused until GitHub reports the contents-write permission, with a message to review the app's permissions.
+
+The decision to run an agent is a small pure function, `decideSummon`. It checks, in order: is the agent allowed here, may this person summon, are sandboxes on, is this a fork. The first thing in the way becomes the single reply the bot posts. Sandboxed agents never run on forks. An unknown fork state counts as a fork. Replies are made from agent names we define, never from text a person typed.
+
+## Tokens that stay on the server
+
+Acting on a repository needs an installation token. The server makes it by signing a short-lived JWT as the app and asking GitHub for a token limited to the repositories a run needs. It reuses a token until a minute before expiry, makes one request when several callers ask at once, and prints as `[InstallationToken: hidden]` however you try to show it.
+
+## What is not verified yet
+
+- The real GitHub App has not been created. The tests use signed fixtures and a mocked GitHub API, and a real generated RSA key for the JWT.
+- Queued mentions wait. The runtime change will drain the queue and post the reply.
+- Delivery cleanup exists (`pruneDeliveries`) but has no scheduler.
+
+Next: workspaces, which group repositories and people.
