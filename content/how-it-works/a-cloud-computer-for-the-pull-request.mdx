@@ -1,0 +1,37 @@
+export const meta = {
+  title: "A cloud computer for the pull request",
+  summary: "How opening Computer starts a display on the same sandbox as the code, returns screenshots, and lets you take over from the agent.",
+  group: "Sandboxes",
+  order: 4,
+  date: "2026-12-20",
+  minutes: 4,
+};
+
+A review sometimes needs a browser, not only a test run. Computer use is that browser, on the machine that already has the workspace checked out.
+
+## Start only when asked
+
+Preparing a sandbox does not start a display. Opening Computer, or the first computer action, does. The session lives on that pull request's sandbox, so the browser can open the same preview the code is serving. Asking again returns the same session.
+
+The default image is Alpine. If Xvfb, xdotool, ImageMagick or Chromium are missing, the start command installs them with `apk`. Debian and Ubuntu images use `apt-get`. Package hosts are on the sandbox allowlist.
+
+## See, click, type
+
+The panel shows the latest screenshot. A click on that picture is mapped back to the sandbox screen. Typed text travels as an environment value and never as part of the shell string. Screenshots, typed text and commands are not stored in the database.
+
+<Flow
+  title="Opening Computer"
+  actors={["App", "Server", "Sandbox"]}
+  steps={[
+    { from: "App", to: "Server", text: "Start a session for this pull request" },
+    { from: "Server", to: "Sandbox", text: "Prepare the machine if needed, then start the display" },
+    { from: "Sandbox", to: "Server", text: "A PNG of the screen" },
+    { from: "Server", to: "App", text: "The session and the picture, not a stored blob" },
+  ]}
+/>
+
+## Who is driving
+
+The session records `agent` or `user`. Taking over sets `user` and refuses agent clicks until control is handed back. Handing back lets the agent continue.
+
+Secret fill, recordings and a streamed remote frame come later. This slice is a real display, real screenshots, and a real takeover.
