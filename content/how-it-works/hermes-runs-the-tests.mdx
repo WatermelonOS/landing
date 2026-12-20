@@ -1,0 +1,35 @@
+export const meta = {
+  title: "When Hermes runs the tests",
+  summary: "How a mention of Hermes or OpenClaw checks out the workspace, runs commands in a sandbox, and replies without keeping the output.",
+  group: "Agents",
+  order: 3,
+  date: "2026-12-20",
+  minutes: 4,
+};
+
+A conversational agent can read the diff. Hermes and OpenClaw can also run the code. That only happens when someone tags them, and only on a machine that already has the workspace.
+
+## The same door, then a sandbox
+
+The mention is queued like any other. The worker checks the repo policy, the commenter's permission, and who pays. Sandboxes have to be allowed on that repo. A fork is refused, because running untrusted code with the workspace's secrets is the wrong trade.
+
+If those checks pass, the worker finds a workspace the payer belongs to that contains the repo. The oldest membership wins when there are several. It then prepares that pull request's sandbox: every repo in the workspace, the pull request at its head.
+
+<Flow
+  title="A Hermes mention"
+  actors={["GitHub", "Worker", "Sandbox"]}
+  steps={[
+    { from: 0, to: 1, label: "mention", note: "Someone tags @hermes-gc. The worker checks policy, permission and who pays." },
+    { from: 1, to: 2, label: "prepare", note: "The workspace is checked out into the pull request sandbox.", tone: "melon" },
+    { from: 1, to: 2, label: "tools", note: "Hermes can run a command, read a file, or write a file, all under /workspace." },
+    { from: 1, to: 0, label: "reply", note: "The answer is posted on the pull request. Command output is not stored.", tone: "mint" },
+  ]}
+/>
+
+## Three tools, no keys
+
+The agent does not get a GitHub token or a model key. Those stay on the server. The tools take a command, a path, or file contents. A path that walks out of `/workspace` is refused before anything runs.
+
+The reply can quote a failing assertion. The run row still holds counts and codes. The command and its output are not written to the database.
+
+The machine is left in place after the reply, so a second mention can reuse it until idle expiry or a halt.
