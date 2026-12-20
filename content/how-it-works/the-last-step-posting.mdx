@@ -1,0 +1,56 @@
+export const meta = {
+  title: "The last step: posting a reply safely",
+  summary: "A reply is public, permanent text written by a model. What the server does after the model finishes and before GitHub sees it: who it speaks as, what it filters out, how it avoids saying things twice, and where it can still go wrong.",
+  group: "Agents",
+  order: 2,
+  change: "add-post-to-github",
+  date: "2026-12-20",
+  minutes: 6,
+};
+
+The model has finished and there is a block of text. `add-post-to-github` is everything between that text and a comment on github.com. It is short code, and almost every line of it exists because of one way posting can go wrong.
+
+## Who speaks
+
+Replies are posted by the Watermelon App bot, with a token that works for the one repository the mention came from. Never a person's token: a reply from a model should not look like something a human typed under their own name. Every comment starts with the agent's name in bold, and ends with a small line saying which model wrote it, whether it ran on your key or on credits, and a short run id. Someone reading the PR on github.com can tell who said what without opening anything.
+
+## Where it goes
+
+If the mention came from a comment on a line of the diff, the answer goes into that same thread. Otherwise it is a normal comment on the pull request. That is the whole decision, and it is made from one id the worker already has.
+
+## The filter
+
+Whatever the model writes is public. Models can be talked into printing things, and a PR description is text from strangers. So the text goes through a filter before it leaves:
+
+<Flow
+  title="Before a reply leaves"
+  actors={["Model", "Filter", "Formatter", "GitHub"]}
+  steps={[
+    { from: 0, to: 1, label: "raw text", note: "Whatever the model produced." },
+    { from: 1, to: 1, label: "known secrets", note: "The paying key and the installation token are replaced if they appear, matched as plain strings so odd characters cannot break the match.", tone: "melon" },
+    { from: 1, to: 1, label: "credential shapes", note: "Anything that looks like an API key, a GitHub token, a JWT, a bearer token or a private key block is replaced too." },
+    { from: 1, to: 2, label: "clean text", note: "If anything was replaced, the run is flagged redacted so it can be looked at." },
+    { from: 2, to: 2, label: "header, footer, mentions, size", note: "Name and footer added. Any agent handle in the text is defused. Too long means cut at a line, with a note.", tone: "mint" },
+    { from: 2, to: 3, label: "post once", note: "The comment id comes back and is saved on the run." },
+  ]}
+/>
+
+The shape filter can over-match, and that is fine: a comment with a stray `[redacted]` is better than one with a key.
+
+## A reply cannot summon an agent
+
+Our own bot's comments are ignored by the mention parser, so a reply can't start a loop on its own. But a reply that quotes the text `@review-gc` should not be able to start something either. So handles in a reply are rewritten with an invisible character after the `@`. It reads the same, GitHub does not treat it as a mention, and neither does our parser.
+
+## Saying it once
+
+The worker saves the comment id on the run right after posting. If the process dies and the mention comes back from the queue, the worker sees the id, closes the run, and does not call the model or post again.
+
+There is one gap, a few milliseconds wide: GitHub has accepted the comment but the id is not saved yet. GitHub has no idempotency keys for comments, so this cannot be closed completely. We chose to say so rather than to pretend. Credits are settled after the post, so when posting fails and is retried, the payer is not charged twice.
+
+## When posting fails
+
+A GitHub 5xx or a timeout is retried like any other. A 403 or 404 means the App was removed or the pull request locked; the run ends as failed and nothing more is attempted, because the "sorry, I failed" notice would fail for the same reason.
+
+## Not yet
+
+No status comment that updates while a run is going, no check runs, and no "View run in Watermelon" link until the desktop has a URL scheme to open. Those come with run status.
