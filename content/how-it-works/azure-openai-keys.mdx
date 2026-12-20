@@ -1,0 +1,26 @@
+export const meta = {
+  title: "Azure OpenAI keys",
+  summary: "How Watermelon takes an Azure OpenAI key, tests it against your Azure endpoint, and sends model calls there without putting the key in a URL.",
+  group: "Keys and secrets",
+  order: 3,
+  date: "2026-12-20",
+  minutes: 4,
+};
+
+Azure OpenAI is not the public OpenAI host. Each account has its own endpoint, and the key is only meaningful against that endpoint. Watermelon treats Azure as its own provider for that reason.
+
+## What you save
+
+You paste the Azure key the same way as any other model key. After save, Settings shows only the last four characters. The value is encrypted, and no route returns it.
+
+The endpoint is server configuration: `AZURE_OPENAI_ENDPOINT`, an `https` URL such as `https://example.openai.azure.com/openai/v1`. Without that URL, Azure models stay unavailable and a test of the key reports that the provider could not be reached. The key is never put in a query string.
+
+## How a call is paid
+
+The catalog offers `azure/model-router` and `azure/gpt-4.1-mini`. Routing follows the same rule as every other model: your own key first, then managed credits if the server holds a platform Azure key and the endpoint.
+
+If an agent's usual model cannot be paid, the run uses the first catalog model that can. A server that only has Azure credentials can still answer, and the reply footer names the model that actually ran.
+
+## What stays out
+
+The Azure key stays on the server. Sandboxes never receive it. Model calls go through the gateway, which injects the key at the moment of the call.
