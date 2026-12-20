@@ -1,0 +1,51 @@
+export const meta = {
+  title: "GitHub access without holding a GitHub token",
+  summary: "How the desktop app ends up showing the right repos and workspaces while neither the app nor the server keeps anyone's GitHub token, and what the webhook can tell us when someone installs the App.",
+  group: "GitHub",
+  order: 2,
+  change: "add-github-sync-desktop",
+  date: "2026-12-20",
+  minutes: 6,
+};
+
+To show you your repos, the server has to know which installations and repos you can reach on GitHub. Only a token that belongs to you can answer that. So who holds your token, and for how long? The answer we want is "nobody, longer than one request".
+
+## The token is already there once
+
+When you sign in with GitHub, the server trades a one-time code for your token anyway, to read your name and verified email. `add-github-sync-desktop` uses that one moment:
+
+<Flow
+  title="Sync during sign-in"
+  actors={["Desktop", "Browser", "Server", "GitHub"]}
+  steps={[
+    { from: 0, to: 1, label: "open sign-in", note: "The app opens GitHub's page in the system browser. It never sees GitHub's answer." },
+    { from: 1, to: 2, label: "callback with a code", note: "GitHub sends the browser to the server with a one-time code." },
+    { from: 2, to: 3, label: "code for token", note: "The server gets a token and reads your profile.", tone: "melon" },
+    { from: 2, to: 2, label: "sign-in finishes", note: "Your account is found or created and the browser is handed back to the app straight away." },
+    { from: 2, to: 3, label: "sync, in the background", note: "In the same moment, and not waited for, the same token lists your installations and repos, then is dropped.", tone: "mint" },
+  ]}
+/>
+
+The token rides on the profile object as a property that does not show up when the object is printed, turned into JSON or spread into another object. It exists for the length of the callback. If the sync fails, only the name of the error is logged, and you are still signed in.
+
+The desktop app is not in this picture. It holds no GitHub token and has no way to ask for one.
+
+## A new install does not need your token either
+
+Signing in again after every install would be silly. When someone installs the App on an account, GitHub sends our server an event that says who did it. If that GitHub id belongs to a Watermelon account, the server records that person as a member of the installation and gives them access to the repos named in the event.
+
+Who can send such an event? Only someone allowed to install the App on that account: the owner of a personal account, or an organisation owner. So the grant treats a fresh installation's installer as an admin. For repos added later they get access, and are not made an admin if they were not one. A sender who has no account here, or is a bot, changes nothing. It runs after the event is safely recorded, so if it fails it never turns into a webhook retry. The cost is that the person signs in again.
+
+## What the app asks the server for
+
+The desktop's main process, the part that holds your Watermelon session, gained a few thin calls: installations and repos, the install link, workspaces, invites, models and preferences. Each checks its inputs before it goes anywhere. A workspace id has to look like a workspace id, a repo id has to be a whole number. The page cannot make the main process request a path of its own choosing. The install link is only opened if it is a github.com address over https.
+
+In the interface, the workspace list now comes from the server when you are signed in, and the repo picker shows the repos you can actually reach. If the server cannot be reached, the editor says why a save failed and keeps your edits.
+
+## One thing to know about GitHub Apps
+
+Listing a person's installations only works with a token made by a GitHub App, not a classic OAuth App. So Watermelon's sign-in uses the App's own client id and secret. That also means there is one registration to maintain instead of two.
+
+## What is left out on purpose
+
+There is no "refresh" button that syncs without signing in. It would need us to keep a long-lived GitHub token, and we would rather make you click sign-in again than keep one.
