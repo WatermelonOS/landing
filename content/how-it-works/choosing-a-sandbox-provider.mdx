@@ -1,0 +1,31 @@
+export const meta = {
+  title: "Choosing a sandbox provider",
+  summary: "How a workspace picks Blaxel, E2B, Daytona or Modal, and whether Watermelon or its own account pays.",
+  group: "Sandboxes",
+  order: 2,
+  date: "2026-12-20",
+  minutes: 4,
+};
+
+A workspace is not tied to one vendor. Onboarding and Settings offer Blaxel, E2B, Daytona and Modal. Each choice also says who pays: Watermelon, or the workspace's own account.
+
+## Two settings, stored apart
+
+The provider names the vendor. Billing says whose credentials create the machine. Managed billing uses credentials the server already has. Own-account billing uses a credential stored on the workspace.
+
+That credential is write-only. After it is saved, the app can see the provider, the fields that were filled, and whether the last test succeeded. The values themselves never come back.
+
+<Flow
+  title="Saving an own-account credential"
+  actors={["Owner", "Server", "Provider"]}
+  steps={[
+    { from: 0, to: 1, label: "save", note: "The owner pastes the fields that provider needs. A member cannot write them." },
+    { from: 1, to: 2, label: "test", note: "The server makes one authenticated read. The credential travels in a header only.", tone: "melon" },
+    { from: 2, to: 1, label: "result", note: "The provider answers ok, rejected, or unreachable. A rejected credential is not used to create a sandbox." },
+    { from: 1, to: 0, label: "shown", note: "The owner sees the result. No value is returned.", tone: "mint" },
+  ]}
+/>
+
+## What a run shows
+
+The sandbox card on a pull request names the provider and who pays. A fork pull request still cannot run on a provider that cannot enforce an allowlist. When a provider accepts fewer hosts than the list holds, the dropped hosts are named on the sandbox.
