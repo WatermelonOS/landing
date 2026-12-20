@@ -1,0 +1,53 @@
+export const meta = {
+  title: "Reading pull requests as you",
+  summary: "Why the desktop app reads pull requests straight from GitHub with your own access, how it connects without ever holding a secret, and what it keeps in memory along the way.",
+  group: "GitHub",
+  order: 3,
+  date: "2026-12-20",
+  minutes: 5,
+};
+
+Every pull request screen in Watermelon shows what GitHub shows: the description, the conversation, the files and the checks. GitHub is where that lives, so the question is who fetches it, and with whose access.
+
+## Not through our server
+
+The easy design sends every read through Watermelon's server. It would also mean our servers see every diff and every comment you open, and carry the load of every scroll. We wanted neither. So the desktop reads GitHub directly, with a token that belongs to you.
+
+That token is separate from signing in. Sign-in uses a GitHub token once, on the server, and drops it. Reading pull requests needs a token that stays on your machine, so the app asks for its own.
+
+<Flow
+  title="Connecting GitHub on the desktop"
+  actors={["Desktop", "Browser", "Server", "GitHub"]}
+  steps={[
+    { from: 0, to: 2, label: "ask for the client id", note: "The app asks the server for the GitHub App's public client id. It is public by design, so nothing secret moves." },
+    { from: 0, to: 3, label: "start device flow", note: "The app asks GitHub for a short code.", tone: "melon" },
+    { from: 0, to: 1, label: "open the device page", note: "GitHub's page opens in your browser. You type the code and approve." },
+    { from: 0, to: 3, label: "poll until approved", note: "The app checks back at the pace GitHub asks for, slowing down when told to.", tone: "mint" },
+    { from: 3, to: 0, label: "your token", note: "The token goes to the app's main process, which locks it with the operating system's keychain." },
+  ]}
+/>
+
+The device flow needs no client secret, which matters: a desktop app cannot keep a secret. And the page you see never receives the token. It asks the main process for "pull request 170", and gets back the title, the comments and the diff, never the credential that fetched them.
+
+## Kind to the rate limit
+
+GitHub allows a limited number of requests per hour. The app remembers each answer with its ETag and, next time, asks "has this changed?". If GitHub says no, the saved answer is shown and nothing new is downloaded.
+
+When fewer than a tenth of the hour's requests remain, the app says so and keeps showing what it already loaded. The same happens offline, or when GitHub refuses because the limit is spent: you see the last good answer instead of an error.
+
+## What stays, and for how long
+
+**Kept**
+
+- Your GitHub token, encrypted by the operating system, on your computer only.
+- Recent answers from GitHub, in memory, until you disconnect or quit.
+
+**Never kept**
+
+- Pull request text, diffs or comments on Watermelon's servers.
+- The token anywhere the page can read it.
+- A token written to disk in the clear. If the system cannot encrypt it, the token lasts for this run only.
+
+Disconnecting, signing out of Watermelon, or GitHub rejecting the token all do the same thing: the token and the saved answers are deleted, and the app asks you to connect again.
+
+Until you connect, the app shows sample pull requests, clearly not yours. Nothing is read from GitHub without your say-so.
