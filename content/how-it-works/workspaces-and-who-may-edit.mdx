@@ -1,0 +1,59 @@
+export const meta = {
+  title: "Workspaces, and who may edit them",
+  summary: "How a group of repos shared by several people is stored so that roles are enforced by the database, not just by the API, and why a member without GitHub access to a repo never learns its name.",
+  group: "Workspaces",
+  order: 1,
+  change: "add-workspaces-api",
+  date: "2026-12-20",
+  minutes: 7,
+};
+
+A workspace is the thing people actually work in: a name, a set of repos from any GitHub owner, and the people who share them. `add-workspaces-api` adds it. The interesting part is not the CRUD. It is who is allowed to do what, and how to make that hard to get wrong.
+
+## The recursion problem
+
+Members must be able to see who else is in a workspace. But the rule that decides whether you may see a workspace's members is "you are a member of it", and that rule itself reads the members table. A database policy that reads its own table loops.
+
+The way out used by the rest of Watermelon is more than one door:
+
+<Flow
+  title="Two doors into the same tables"
+  actors={["Signed-in request", "App role", "Workspaces role", "Tables"]}
+  steps={[
+    { from: 0, to: 1, label: "read", note: "The app role can only read. It sees your own membership rows, and the workspaces and repo lists of workspaces you belong to. The members policy shows you only yourself, so the others can look through it without looping." },
+    { from: 1, to: 3, label: "SELECT", note: "Nothing to write. There is no INSERT or UPDATE grant here at all." },
+    { from: 0, to: 2, label: "write, member list", note: "After the API has checked the basics, writes go through a second role, which sets the caller's id.", tone: "melon" },
+    { from: 2, to: 3, label: "policy checks the caller", note: "Each write policy asks one question: what is this caller's role in this workspace? Owners may do everything, admins everything except touching owners, members nothing.", tone: "mint" },
+  ]}
+/>
+
+So even if an API route forgot to check a role, the database would refuse. The tests include one that goes around the API entirely and tries edits as a plain member. They match no rows.
+
+## Admins cannot touch owners
+
+The first draft of the policies let an admin demote or remove an owner, because the check looked only at the caller's role and not at the person being changed. It was caught while writing the service, before any test. The fix is to check the row being changed as well: admins can only act on people who are not owners, and can only make them members. There is a test for exactly this.
+
+## No names for repos you cannot reach
+
+A workspace stores only repo ids. When you open it, the names come from a join against the repositories table, which already hides repos you have no access to on GitHub. So a member without access sees that a repo exists in the list, with no name and the label "no access". The same thing happens in the workspace summary: the accounts line only lists the owners of repos you can see.
+
+## Invites
+
+Owners and admins invite by email. The invite records a lowercased address, a role, and an expiry seven days out. No email is sent yet. The invited person sees it when they sign in with that address. Accepting joins them in one step and deletes the invite.
+
+A wrong account and an invite that does not exist get the same answer, a 404, so nobody can probe invite ids. The database also refuses a self-join without a live invite for that exact role.
+
+## Rules that must hold even when two people click at once
+
+- A workspace always has an owner.
+- Nobody can delete or leave their only workspace.
+
+Changes that could break these first lock the workspace row, then count, then act. Without the lock two owners leaving at the same moment could each see "there is another owner" and both leave.
+
+## Leaving for good
+
+When an account is deleted the person leaves every workspace first. If they were the only owner, the longest-standing admin becomes owner, or the longest-standing member if there is no admin. A workspace with nobody left is deleted. Nothing on GitHub is touched at any point.
+
+## Not yet
+
+The desktop app is not connected to this yet, invites by GitHub login need a way to turn a login into an id, and billing still follows the person rather than the workspace.
