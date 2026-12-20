@@ -13,7 +13,7 @@ export default async function Index() {
       <p className="post-eyebrow">How it works</p>
       <h1>The design behind each part, written as it is built</h1>
       <p className="post-lede">
-        Every capability starts as an OpenSpec change. When one ships, its post lands here with the real flow, the data it keeps and the data it refuses to keep.
+        Each part of Watermelon gets a post when it ships, with the real flow, the data it keeps and the data it refuses to keep.
       </p>
       {groups.map((g) => (
         <section key={g.group}>

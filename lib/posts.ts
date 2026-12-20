@@ -13,8 +13,6 @@ export type PostMeta = {
   order: number;
   /** The capability in docs/specs.md this post explains, if any. */
   capability?: string;
-  /** The OpenSpec change that built it. */
-  change?: string;
   date: string;
   minutes: number;
 };

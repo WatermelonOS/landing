@@ -34,12 +34,6 @@ export default async function Post({ params }: Props) {
       <p className="post-lede">{meta.summary}</p>
       <p className="post-meta">
         {meta.date} · {meta.minutes} min read
-        {meta.change && (
-          <>
-            {" "}
-            · built in <code>{meta.change}</code>
-          </>
-        )}
       </p>
       <div className="post-body">
         <Body />

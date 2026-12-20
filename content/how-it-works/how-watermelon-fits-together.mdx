@@ -1,0 +1,35 @@
+export const meta = {
+  title: "How Watermelon fits together",
+  summary: "The whole system on one page: a desktop app, a small control plane, GitHub, your model keys, and sandboxes. What each part knows, and the one rule that decides where data lives.",
+  group: "Start here",
+  order: 1,
+  date: "2026-12-20",
+  minutes: 5,
+};
+
+Watermelon lets you mention an agent on a pull request and get a reply, a review, or a fix. Most of the design comes from one rule: **keep as little as possible, and keep it as close to you as possible.**
+
+## The parts
+
+<Flow
+  title="Who talks to whom"
+  actors={["Desktop app", "Control plane", "GitHub", "Model provider"]}
+  steps={[
+    { from: 0, to: 2, label: "read your PRs", note: "The app fetches conversations, files and checks straight from GitHub. The server is not in that path, so it carries almost none of that load." },
+    { from: 0, to: 1, label: "sign in, keys, plans, workspaces", note: "Your account, your encrypted keys, your plan and your workspaces live here. The app talks to it with a short-lived session." },
+    { from: 2, to: 1, label: "webhooks", note: "GitHub tells the control plane when someone mentions an agent. It records ids, never the words.", tone: "melon" },
+    { from: 1, to: 2, label: "look up, then reply", note: "The control plane reads the PR with a token for that one repository, and posts the reply as the Watermelon bot." },
+    { from: 1, to: 3, label: "ask the model", note: "With your own key if you saved one, or ours on a paid plan. One place makes every model call.", tone: "mint" },
+  ]}
+/>
+
+## The rule in practice
+
+- **Pull request text is read, not stored.** Comments, diffs and descriptions are fetched when needed and used for that one answer. The database has no column that could hold them, and a check in the tests keeps it that way.
+- **Keys are sealed.** Your provider keys are encrypted before they are saved. Nothing can read one back out, including the app.
+- **Roles are enforced by the database.** Who may see or edit what is decided by policies in the database as well as in the API, so a missing check in a route cannot expose another person's data.
+- **Everything an agent says passes a filter.** Anything shaped like a key or token is removed before a reply is posted.
+
+## What is in this series
+
+Each post covers one part: signing in, keys, plans and credit limits, the model gateway, how GitHub events arrive, how an agent answers, how replies are posted, and how workspaces and roles work. Each one says what the part does, what it keeps, and what it refuses to keep.
