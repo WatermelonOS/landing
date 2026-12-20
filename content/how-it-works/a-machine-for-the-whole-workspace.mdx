@@ -1,0 +1,41 @@
+export const meta = {
+  title: "A machine for the whole workspace",
+  summary: "How a pull request gets a short-lived sandbox with every repo checked out, a network allowlist, and secrets that stay out of fork builds.",
+  group: "Sandboxes",
+  order: 1,
+  date: "2026-12-20",
+  minutes: 6,
+};
+
+A review that only reads the diff cannot tell you whether the frontend still talks to the backend. Watermelon gives a sandboxed agent a machine with every repo of the workspace checked out, then throws the machine away.
+
+## One sandbox per pull request
+
+A workspace member asks the server to prepare the sandbox for a pull request. The server creates it on Blaxel, waits until it is ready, and checks the repos out. Asking again for the same workspace and pull request returns the same sandbox, as long as it is still inside its time limit.
+
+The pull request's own repo lands at the head of the pull request. Every other repo takes a branch of the same name when that branch exists, and otherwise its default branch. A frontend change on `feat/coupons` is checked against the backend on `feat/coupons` when the backend has that branch. The checkout report says so.
+
+<Flow
+  title="Preparing a sandbox"
+  actors={["Member", "Server", "Blaxel", "GitHub"]}
+  steps={[
+    { from: 0, to: 1, label: "prepare", note: "The member names the repo, the pull request, the head branch and whether it comes from a fork." },
+    { from: 1, to: 2, label: "create", note: "The server creates a sandbox with the workspace size, the image, and the allowlist. The Blaxel key stays on the server.", tone: "melon" },
+    { from: 2, to: 3, label: "clone", note: "Each repo is cloned shallowly into /workspace/<repo>. The remote URL carries no token." },
+    { from: 1, to: 0, label: "ready", note: "The member gets the sandbox id and the checkout notes. Command output is not kept.", tone: "mint" },
+  ]}
+/>
+
+## What the machine may reach
+
+Every sandbox is created with an allowlist. Package registries are always on it, so installs can run. GitHub, the Watermelon gateway and hosts the workspace adds are on it only when the pull request is not from a fork. A fork build can fetch packages and nothing else.
+
+Secrets follow the same line. Workspace environment secrets are passed to a command only when the repo policy allows sandboxes and the pull request is not from a fork. GitHub tokens and model keys are never placed in the sandbox environment.
+
+## How long it lives
+
+Blaxel deletes a sandbox after 24 hours idle, even if our server is down. The server also deletes it when the workspace's repos change, and when a command arrives more than 2 hours after the sandbox was prepared. That late command is refused. Deleting a workspace deletes its sandboxes first.
+
+The table that records a sandbox keeps its name, state, size and image. It does not keep command output, branch names or tokens.
+
+Until the `watermelon/sandbox` image is pushed, sandboxes boot from Blaxel's base image, which already has git. The custom image adds the rest of the toolchains agents usually need.
