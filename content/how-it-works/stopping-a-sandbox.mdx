@@ -1,0 +1,33 @@
+export const meta = {
+  title: "Seeing a sandbox work, and stopping it",
+  summary: "How Watermelon records that a sandbox is queued or running, without keeping the command, and how a member can halt the machine and close it.",
+  group: "Sandboxes",
+  order: 2,
+  date: "2026-12-20",
+  minutes: 4,
+};
+
+A sandbox that is cloning or running tests should not look idle. And a member who started that work should be able to stop it.
+
+## A job for each piece of work
+
+Every prepare and every command is a job in Postgres. The job moves from `queued` to `running`, then to `done`, `failed`, or `cancelled`. The sandbox read shows the same thing as activity: `idle`, `queued`, `running`, or `halting`.
+
+The job row keeps the kind, the status and the times. It does not keep the command, and it does not keep the output. The command's output still comes back to the person who asked for it.
+
+<Flow
+  title="A command, then a halt"
+  actors={["Member", "Server", "Sandbox"]}
+  steps={[
+    { from: 0, to: 1, label: "run", note: "The member asks for a command. The server records a job and marks it running." },
+    { from: 1, to: 2, label: "execute", note: "The sandbox runs the command. Another member reading the sandbox sees activity running.", tone: "melon" },
+    { from: 0, to: 1, label: "halt", note: "A member asks to halt. New commands are refused." },
+    { from: 1, to: 2, label: "close", note: "The server deletes the machine and marks the job cancelled.", tone: "mint" },
+  ]}
+/>
+
+## Halt closes the machine
+
+Halt is for a member of the workspace. It marks the current job halting, deletes the Blaxel sandbox, and marks the job cancelled. After that, the sandbox is gone. A later command gets "not found". Someone outside the workspace gets the same answer, so halt does not reveal that the sandbox exists.
+
+The queue is Postgres, the same way GitHub mentions are already queued. There is no separate broker for this.
