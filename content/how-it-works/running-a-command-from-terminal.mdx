@@ -1,0 +1,22 @@
+export const meta = {
+  title: "Running a command from Terminal",
+  summary: "How the Terminal tab prepares the pull request sandbox, runs what you type, and shows the output without storing it.",
+  group: "Sandboxes",
+  order: 5,
+  date: "2026-12-20",
+  minutes: 3,
+};
+
+The right panel Terminal is a window onto the same machine the agents use. You type a command. The sandbox runs it. The panel prints what came back.
+
+## The same sandbox as the pull request
+
+Opening Terminal prepares that pull request's sandbox if it is not already ready. Every repo in the workspace is checked out. Commands run in `/workspace/<repo>` for the pull request you have open.
+
+`help` and `clear` stay in the panel. Everything else is a real command. The output is shown and then dropped: job rows keep status only, never the command or what it printed.
+
+## Stop means halt
+
+Stop on the panel halts the sandbox. The machine is deleted, the current job is cancelled, and a later command is refused until a new sandbox is prepared.
+
+The browser preview still shows the sample terminal, because that page has no signed-in bridge to the server.
