@@ -1,0 +1,20 @@
+export const meta = {
+  title: "Seeing what an agent is doing",
+  summary: "How a run records a short step, how the Activity tray lists it, and how Cancel stops a reply that has not been posted.",
+  group: "Agents",
+  order: 4,
+  date: "2026-12-20",
+  minutes: 3,
+};
+
+A mention starts a run. The run row keeps a status and a short step code: `starting`, `sandbox`, `thinking`, `reply`. It does not keep the command, the reply, or the pull request text.
+
+## The Activity tray
+
+The sidebar lists recent runs on repositories you can open. Each row shows the agent, the pull request, the step, and how long it has been going. Open takes you to that pull request. Cancel is offered while the run is still `running`.
+
+## Cancel
+
+Cancel marks the run `cancelled`. The worker checks that status before the model call and again before posting. If the reply has not gone out, it stays unposted.
+
+Waiting-for-you and a live log come later. This slice is the list, the step, and Cancel.
